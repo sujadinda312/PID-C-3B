@@ -1,53 +1,47 @@
 name: Tugas proyek PID
-description: Catat satu tugas yang terukur untuk pipeline Irigasi Lahan Terbuka 3B.
+description: Catat satu tugas terukur untuk pipeline Irigasi Lahan Terbuka 3B.
 title: "[TASK] "
-labels: [task]
+labels:
+- task
 body:
-  - type: markdown
-      attributes:
-            value: |
-                    Buat satu issue untuk satu pekerjaan. Pilih label komponen, tetapkan penanggung jawab, dan hubungkan issue terkait bila ada.
-                      - type: textarea
-                          id: objective
-                              attributes:
-                                    label: Tujuan
-                                          description: Apa hasil yang ingin dicapai?
-                                                placeholder: Jelaskan hasil secara spesifik.
-                                                    validations:
-                                                          required: true
-                                                            - type: dropdown
-                                                                id: component
-                                                                    attributes:
-                                                                          label: Komponen
-                                                                                description: Pilih bagian pipeline yang paling terkait.
-                                                                                      options:
-                                                                                              - Simulator
-                                                                                                      - MQTT dan Kafka
-                                                                                                              - Spark streaming
-                                                                                                                      - MongoDB dan MySQL
-                                                                                                                              - Airflow dan ETL
-                                                                                                                                      - Data warehouse
-                                                                                                                                              - Signature irigasi
-                                                                                                                                                      - Dashboard dan integrasi
-                                                                                                                                                              - Dokumentasi dan pengujian
-                                                                                                                                                                    multiple: false
-                                                                                                                                                                        validations:
-                                                                                                                                                                              required: true
-                                                                                                                                                                                - type: textarea
-                                                                                                                                                                                    id: acceptance-criteria
-                                                                                                                                                                                        attributes:
-                                                                                                                                                                                              label: Kriteria selesai
-                                                                                                                                                                                                    description: Tuliskan kondisi yang dapat diperiksa untuk menutup issue.
-                                                                                                                                                                                                          placeholder: |-
-                                                                                                                                                                                                                  - [ ] ...
-                                                                                                                                                                                                                          - [ ] ...
-                                                                                                                                                                                                                              validations:
-                                                                                                                                                                                                                                    required: true
-                                                                                                                                                                                                                                      - type: textarea
-                                                                                                                                                                                                                                          id: dependencies
-                                                                                                                                                                                                                                              attributes:
-                                                                                                                                                                                                                                                    label: Dependensi atau catatan
-                                                                                                                                                                                                                                                          description: Issue lain, keputusan, atau blocker yang perlu diketahui.
-                                                                                                                                                                                                                                                                placeholder: Tulis "Tidak ada" bila tidak ada dependensi.
-                                                                                                                                                                                                                                                                    validations:
-                                                                                                                                                                                                                                                                          required: false
+- type: textarea
+id: objective
+attributes:
+label: Tujuan
+description: Jelaskan hasil yang ingin dicapai.
+placeholder: Hasil yang spesifik dan dapat diperiksa.
+validations:
+required: true
+- type: dropdown
+id: component
+attributes:
+label: Komponen
+options:
+- Simulator
+- MQTT dan Kafka
+- Spark streaming
+- MongoDB dan MySQL
+- Airflow dan ETL
+- Data warehouse
+- Signature irigasi
+- Dashboard dan integrasi
+- Dokumentasi dan pengujian
+multiple: false
+validations:
+required: true
+- type: textarea
+id: acceptance-criteria
+attributes:
+label: Kriteria selesai
+description: Tuliskan kondisi yang dapat diperiksa untuk menutup issue.
+placeholder: Tuliskan kriteria penerimaan.
+validations:
+required: true
+- type: textarea
+id: dependencies
+attributes:
+label: Dependensi atau catatan
+description: Issue terkait, keputusan, atau blocker.
+placeholder: Tulis Tidak ada bila tidak ada dependensi.
+validations:
+required: false
