@@ -103,7 +103,7 @@ Each fault type is targeted at 1% of the final raw output count. Timestamp fault
 
 MongoDB retains raw records unchanged. Pandas ETL normalizes supported timestamps, detects duplicate IDs, excludes duplicates from clean facts, and quarantines unparseable timestamps and physically impossible values. Persist per-run counts for **inserted, detected, cleaned/deduplicated, and quarantined** records. The test target is detected count = injected count for every fault type; report any difference rather than hiding it. Commit only a small sample for tests, never the full seven-day dataset or database volumes.
 
-Backfill mode uses the same deterministic simulator/schema and loads the full seven-day raw set to MongoDB in bounded chunks for Airflow/DW processing. Live mode proves MQTT -> bridge -> Kafka -> Spark and the Kafka-to-Mongo sink at 1 Hz/device. Confirm with the instructor that this bulk backfill path satisfies their interpretation of the historical-data requirement; if not, replay the backfill through Kafka in chunks.
+Backfill mode uses the same deterministic simulator/schema and loads the full seven-day raw set to MongoDB in bounded chunks for Airflow/DW processing. Live mode proves MQTT -> bridge -> Kafka -> Spark and the Kafka-to-Mongo sink at 1 Hz/device. Owner B (Muhammad Raiz Belyaa) confirms with the instructor before W5 that chunked MongoDB backfill satisfies the historical-data requirement. If it is rejected, replay the backfill through Kafka in bounded chunks.
 
 ## 6. Streaming, alerts, and dashboard
 
@@ -156,22 +156,29 @@ Required report queries: identify blocks with the most time/out-of-range soil re
 
 ## 9. Team ownership
 
-Use labels A/B/C until the group assigns names. Every member must make at least one visible commit for an owned component, write one reflection, and be able to explain and make a small change to their component.
+The three owners lead balanced workstreams. Each owner is responsible for implementation, focused tests, component documentation, at least one visible commit, an individual reflection, and being able to explain their contribution. Shared contracts and end-to-end integration are reviewed together.
 
-| Owner | Initial ownership |
+| Owner | Primary ownership |
 |---|---|
-| A | Simulator and fault injection; MQTT/bridge/Kafka; Spark windows and alerts |
-| B | MongoDB/MySQL master data; Pandas quality/ETL; Airflow DAGs; PostgreSQL warehouse |
-| C | Irrigation rule module and simulated actuator integration; Grafana; Docker Compose and end-to-end integration |
+| Adinda Eka Suja Pertiwi (A) | Simulator and controlled fault injection; MQTT-to-Kafka bridge; Spark windows and alerts |
+| Muhammad Raiz Belyaa (B) | MongoDB raw sink and MySQL master data; Pandas data quality/ETL; Airflow DAGs; PostgreSQL warehouse |
+| Michella Alya Carol (C) | Water-balance rules and irrigation scheduler; simulated actuator; Grafana; Docker Compose and end-to-end integration |
 
-Agree on file ownership and message contracts first. Use a feature branch per task and merge through reviewed pull requests after the repository has a stable initial commit.
+Owner B (Muhammad Raiz Belyaa) confirms with the instructor before W5 that chunked MongoDB backfill satisfies the historical-data requirement. If it is rejected, the team switches to replaying the backfill through Kafka in bounded chunks. The seven-day backfill volume and storage/time cost are measured before the full run.
 
 ## 10. Milestones and acceptance tests
+
+### Test approach
+
+- Unit tests exercise water-balance behavior through inputs and outputs, including deficit thresholds, rainfall deferrals, requested irrigation volume, and valve-cycle limits.
+- A Docker Compose end-to-end acceptance suite uses a small deterministic fixture and verifies observable results across raw MongoDB storage, real-time aggregates and alerts, data-quality counts, warehouse facts, irrigation recommendations, and simulated valve cycles.
+- The full seven-day backfill is a separate scale and reproducibility run, not part of the small routine acceptance fixture.
+- The repository currently has no implementation or test suite; these test seams are to be added with the corresponding components.
 
 ### W1 — Proposal
 
 - Architecture diagram, device inventory, message schema, variant, and A/B/C ownership are recorded.
-- Team confirms the 1 Hz seven-day backfill volume and bulk-Mongo interpretation with the instructor.
+- Owner B (Muhammad Raiz Belyaa) confirms the 1 Hz seven-day backfill volume and bulk-Mongo interpretation with the instructor before W5; replay through Kafka if rejected.
 
 ### W3 — Checkpoint 1
 
@@ -203,7 +210,7 @@ Agree on file ownership and message contracts first. Use a feature branch per ta
 6. Implement and test the water-balance module, Airflow signature/deferred rain workflow, recommendation topic, and simulated actuator loop.
 7. Integrate Grafana, Docker Compose health checks, reproducibility steps, and reports.
 
-**Risks to verify early:** the full backfill is over 12 million base messages and requires chunked writes; the instructor should confirm bulk Mongo backfill is acceptable; the fixed mid-season Kc and 20 mm threshold are simplified demo assumptions; actual group member names and device-specific seed parameters still need to be recorded by the team.
+**Risks to verify early:** the full backfill is over 12 million base messages and requires chunked writes; the instructor should confirm bulk Mongo backfill is acceptable; the fixed mid-season Kc and 20 mm threshold are simplified demo assumptions; device-specific seed parameters still need to be recorded by the team.
 
 ## 12. Repository hygiene
 
